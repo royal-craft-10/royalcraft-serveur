@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoyalCraft Launcher - Authentification</title>
+    <style>
+        :root {
+            --primary-color: #4a00e0;
+            --secondary-color: #8e2de2;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 30px;
+        }
+        
+        .form {
+            display: none;
+        }
+        
+        .form.active {
+            display: block;
+        }
+        
+        .form-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+            text-align: center;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        
+        .password-requirements {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: var(--light-color);
+            color: var(--dark-color);
+            margin-top: 10px;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .form-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .message.success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success-color);
+            display: block;
+        }
+        
+        .message.error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger-color);
+            display: block;
+        }
+        
+        .rules {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .rules h3 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+        
+        .rules ul {
+            padding-left: 20px;
+        }
+        
+        .rules li {
+            margin-bottom: 5px;
+        }
+        
+        .emoji {
+            font-size: 20px;
+            margin-right: 5px;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="emoji">👑</span> RoyalCraft Launcher</h1>
+            <p>Rejoignez l'aventure Minecraft ultime !</p>
+        </div>
+        
+        <div class="form-container">
+            <!-- Message d'état -->
+            <div id="message" class="message"></div>
+            
+            <!-- Formulaire de connexion -->
+            <div id="login-form" class="form active">
+                <h2 class="form-title"><span class="emoji">🔐</span> Connexion</h2>
+                
+                <div class="input-group">
+                    <label for="login-email">Email ou Pseudo</label>
+                    <input type="text" id="login-email" placeholder="Votre email ou pseudo">
+                </div>
+                
+                <div class="input-group">
+                    <label for="login-password">Mot de passe</label>
+                    <input type="password" id="login-password" placeholder="Votre mot de passe">
+                </div>
+                
+                <button id="login-btn" class="btn">Se connecter <span class="emoji">🚀</span></button>
+                
+                <div class="form-footer">
+                    <p>Pas encore de compte ? <a id="show-register">Créer un compte</a></p>
+                    <p><a id="show-forgot">Mot de passe oublié ?</a></p>
+                </div>
+            </div>
+            
+            <!-- Formulaire d'inscription -->
+            <div id="register-form" class="form">
+                <h2 class="form-title"><span class="emoji">✨</span> Créer un compte</h2>
+                
+                <div class="input-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" placeholder="Votre email">
+                </div>
+                
+                <div class="input-group">
+                    <label for="register-username">Pseudo Minecraft</label>
+                    <input type="text" id="register-username" placeholder="Votre pseudo Minecraft">
+                    <div class="password-requirements">Le pseudo doit respecter les règles Minecraft (3-16 caractères, lettres, chiffres et _)</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="register-password">Mot de passe</label>
+                    <input type="password" id="register-password" placeholder="Votre mot de passe">
+                    <div class="password-requirements">Le mot de passe doit contenir au moins 6 caractères, une majuscule, une minuscule et un chiffre</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="register-confirm">Confirmer le mot de passe</label>
+                    <input type="password" id="register-confirm" placeholder="Confirmez votre mot de passe">
+                </div>
+                
+                <button id="register-btn" class="btn">Créer mon compte <span class="emoji">🎮</span></button>
+                
+                <div class="form-footer">
+                    <p>Déjà un compte ? <a id="show-login">Se connecter</a></p>
+                </div>
+            </div>
+            
+            <!-- Formulaire de mot de passe oublié -->
+            <div id="forgot-form" class="form">
+                <h2 class="form-title"><span class="emoji">🔑</span> Mot de passe oublié</h2>
+                
+                <div class="input-group">
+                    <label for="forgot-email">Email</label>
+                    <input type="email" id="forgot-email" placeholder="Votre email">
+                </div>
+                
+                <button id="forgot-btn" class="btn">Réinitialiser le mot de passe <span class="emoji">📧</span></button>
+                
+                <div class="form-footer">
+                    <p><a id="show-login-from-forgot">Retour à la connexion</a></p>
+                </div>
+            </div>
+            
+            <!-- Règles -->
+            <div class="rules">
+                <h3><span class="emoji">📋</span> Règles importantes</h3>
+                <ul>
+                    <li>Votre pseudo doit respecter les règles Minecraft (3-16 caractères, lettres, chiffres et _)</li>
+                    <li>Le mot de passe doit contenir au moins 6 caractères avec une majuscule, une minuscule et un chiffre</li>
+                    <li>Un email de vérification vous sera envoyé après l'inscription</li>
+                    <li>Respectez les règles du serveur et jouez fair-play !</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Éléments DOM
+        const messageEl = document.getElementById('message');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const forgotForm = document.getElementById('forgot-form');
+        
+        // Boutons de navigation
+        document.getElementById('show-register').addEventListener('click', () => showForm('register'));
+        document.getElementById('show-login').addEventListener('click', () => showForm('login'));
+        document.getElementById('show-forgot').addEventListener('click', () => showForm('forgot'));
+        document.getElementById('show-login-from-forgot').addEventListener('click', () => showForm('login'));
+        
+        // Boutons de soumission
+        document.getElementById('login-btn').addEventListener('click', handleLogin);
+        document.getElementById('register-btn').addEventListener('click', handleRegister);
+        document.getElementById('forgot-btn').addEventListener('click', handleForgotPassword);
+        
+        // Afficher un formulaire et masquer les autres
+        function showForm(formName) {
+            loginForm.classList.remove('active');
+            registerForm.classList.remove('active');
+            forgotForm.classList.remove('active');
+            
+            if (formName === 'login') {
+                loginForm.classList.add('active');
+            } else if (formName === 'register') {
+                registerForm.classList.add('active');
+            } else if (formName === 'forgot') {
+                forgotForm.classList.add('active');
+            }
+            
+            // Effacer les messages
+            clearMessage();
+        }
+        
+        // Afficher un message
+        function showMessage(text, type) {
+            messageEl.textContent = text;
+            messageEl.className = 'message';
+            messageEl.classList.add(type);
+        }
+        
+        // Effacer les messages
+        function clearMessage() {
+            messageEl.textContent = '';
+            messageEl.className = 'message';
+        }
+        
+        // Valider le format du pseudo Minecraft
+        function isValidMinecraftUsername(username) {
+            const regex = /^[a-zA-Z0-9_]{3,16}$/;
+            return regex.test(username);
+        }
+        
+        // Valider le format du mot de passe
+        function isValidPassword(password) {
+            // Au moins 6 caractères, une majuscule, une minuscule et un chiffre
+            const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/;
+            return regex.test(password);
+        }
+        
+        // Valider le format de l'email
+        function isValidEmail(email) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return regex.test(email);
+        }
+        
+        // Gérer la connexion
+        function handleLogin() {
+            const emailOrUsername = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            
+            if (!emailOrUsername || !password) {
+                showMessage('Veuillez remplir tous les champs', 'error');
+                return;
+            }
+            
+            // Simulation de connexion
+            showMessage('Connexion en cours...', 'success');
+            
+            // Ici, vous intégrerez l'appel à l'API GitHub pour vérifier les identifiants
+            // Pour l'instant, c'est une simulation
+            setTimeout(() => {
+                showMessage('Connexion réussie ! Redirection vers le launcher...', 'success');
+                // Redirection vers le launcher après connexion réussie
+            }, 1500);
+        }
+        
+        // Gérer l'inscription
+        function handleRegister() {
+            const email = document.getElementById('register-email').value.trim();
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm').value;
+            
+            if (!email || !username || !password || !confirmPassword) {
+                showMessage('Veuillez remplir tous les champs', 'error');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                showMessage('Format d\'email invalide', 'error');
+                return;
+            }
+            
+            if (!isValidMinecraftUsername(username)) {
+                showMessage('Le pseudo ne respecte pas les règles Minecraft', 'error');
+                return;
+            }
+            
+            if (!isValidPassword(password)) {
+                showMessage('Le mot de passe ne respecte pas les exigences de sécurité', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showMessage('Les mots de passe ne correspondent pas', 'error');
+                return;
+            }
+            
+            // Simulation d'inscription
+            showMessage('Création du compte en cours...', 'success');
+            
+            // Ici, vous intégrerez l'appel à l'API GitHub pour enregistrer le compte
+            // Pour l'instant, c'est une simulation
+            setTimeout(() => {
+                showMessage('Compte créé avec succès ! Un email de vérification a été envoyé.', 'success');
+                // Réinitialiser le formulaire
+                document.getElementById('register-form').reset();
+                // Revenir au formulaire de connexion
+                setTimeout(() => showForm('login'), 2000);
+            }, 1500);
+        }
+        
+        // Gérer le mot de passe oublié
+        function handleForgotPassword() {
+            const email = document.getElementById('forgot-email').value.trim();
+            
+            if (!email) {
+                showMessage('Veuillez entrer votre email', 'error');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                showMessage('Format d\'email invalide', 'error');
+                return;
+            }
+            
+            // Simulation d'envoi d'email de réinitialisation
+            showMessage('Envoi de l\'email de réinitialisation...', 'success');
+            
+            // Ici, vous intégrerez l'appel à l'API GitHub pour envoyer l'email
+            // Pour l'instant, c'est une simulation
+            setTimeout(() => {
+                showMessage('Email de réinitialisation envoyé ! Vérifiez votre boîte mail.', 'success');
+                // Réinitialiser le formulaire
+                document.getElementById('forgot-form').reset();
+                // Revenir au formulaire de connexion
+                setTimeout(() => showForm('login'), 2000);
+            }, 1500);
+        }
+        
+        // Permettre la soumission avec la touche Entrée
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (loginForm.classList.contains('active')) {
+                    handleLogin();
+                } else if (registerForm.classList.contains('active')) {
+                    handleRegister();
+                } else if (forgotForm.classList.contains('active')) {
+                    handleForgotPassword();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
